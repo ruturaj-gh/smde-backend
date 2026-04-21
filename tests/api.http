@@ -1,0 +1,60 @@
+### Health Check
+GET http://localhost:3000/api/health
+
+###
+
+### 1. Extract Document (Async)
+# Creates a new session if sessionId is not provided
+# @name extractAsync
+POST http://localhost:3000/api/extract?mode=async
+Content-Type: multipart/form-data; boundary=----WebKitFormBoundary7MA4YWxkTrZu0gW
+
+------WebKitFormBoundary7MA4YWxkTrZu0gW
+Content-Disposition: form-data; name="document"; filename="test.jpg"
+Content-Type: image/jpeg
+
+< ./scripts/dummy1.jpg
+------WebKitFormBoundary7MA4YWxkTrZu0gW--
+
+###
+
+@jobId = {{extractAsync.response.body.jobId}}
+
+### 2. Poll Job Status
+GET http://localhost:3000/api/jobs/{{jobId}}
+
+###
+
+### 3. Extract Document (Sync) with Specific Session ID
+# Replace sessionId with the one created from the async job, or use a custom one
+# @name extractSync
+POST http://localhost:3000/api/extract?mode=sync
+Content-Type: multipart/form-data; boundary=----WebKitFormBoundary7MA4YWxkTrZu0gW
+
+------WebKitFormBoundary7MA4YWxkTrZu0gW
+Content-Disposition: form-data; name="document"; filename="test2.jpg"
+Content-Type: image/jpeg
+
+< ./scripts/dummy2.jpg
+------WebKitFormBoundary7MA4YWxkTrZu0gW
+Content-Disposition: form-data; name="sessionId"
+
+test-session-123
+------WebKitFormBoundary7MA4YWxkTrZu0gW--
+
+###
+
+@sessionId = test-session-123
+
+### 4. Get Session Summary
+GET http://localhost:3000/api/sessions/{{sessionId}}
+
+###
+
+### 5. Validate Session
+POST http://localhost:3000/api/sessions/{{sessionId}}/validate
+
+###
+
+### 6. Get Session Report
+GET http://localhost:3000/api/sessions/{{sessionId}}/report

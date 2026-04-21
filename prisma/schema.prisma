@@ -1,0 +1,55 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Session {
+  id         String       @id @default(uuid())
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+  documents  Document[]
+  jobs       Job[]
+  validations Validation[]
+}
+
+model Job {
+  id        String   @id @default(uuid())
+  sessionId String?
+  session   Session? @relation(fields: [sessionId], references: [id])
+  fileHash  String
+  fileName  String
+  mimeType  String
+  fileData  Bytes?
+  status    String   // QUEUED, PROCESSING, COMPLETE, FAILED
+  error     String?
+  result    String?
+  retryable Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Document {
+  id            String   @id @default(uuid())
+  sessionId     String
+  session       Session  @relation(fields: [sessionId], references: [id])
+  fileHash      String
+  fileName      String
+  extractedData String   // JSON string
+  rawResponse   String?
+  promptVersion String?
+  createdAt     DateTime @default(now())
+
+  @@unique([sessionId, fileHash])
+}
+
+model Validation {
+  id        String   @id @default(uuid())
+  sessionId String
+  session   Session  @relation(fields: [sessionId], references: [id])
+  result    String   // JSON string
+  createdAt DateTime @default(now())
+}
